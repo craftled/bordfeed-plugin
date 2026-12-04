@@ -2,7 +2,7 @@
 // Always: no key and a bad key must get HTTP 401 on initialize.
 // With BORDFEED_TEST_API_KEY set: initialize (Bearer and x-api-key) and tools/list
 // must succeed and list exactly the expected tools. Neither calls a tool, so no credits are used.
-import { expectedStandardTools } from "./tools.mjs";
+import { STANDARD_TOOLS } from "./tools.mjs";
 
 const ENDPOINT = process.env.BORDFEED_MCP_URL || "https://bordfeed.com/api/mcp";
 const TIMEOUT_MS = 20_000;
@@ -140,7 +140,7 @@ async function main() {
 	if (initialized.status >= 400) {
 		fail(`notifications/initialized: got ${initialized.status}`);
 	}
-	const expected = expectedStandardTools(init.message.result.serverInfo.version);
+	const expected = STANDARD_TOOLS;
 	console.log(`using the ${expected.length}-tool list for server version ${init.message.result.serverInfo.version}`);
 	const list = await post(rpc("tools/list", undefined, 2), listHeaders);
 	const names = list.message?.result?.tools?.map((t) => t.name) ?? [];
