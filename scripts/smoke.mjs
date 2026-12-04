@@ -27,7 +27,7 @@ const initialize = rpc(
 	{
 		protocolVersion: "2025-06-18",
 		capabilities: {},
-		clientInfo: { name: "bordfeed-plugin-smoke", version: "0.6.0" },
+		clientInfo: { name: "bordfeed-plugin-smoke", version: "0.6.1" },
 	},
 	1,
 );

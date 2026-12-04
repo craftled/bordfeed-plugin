@@ -26,7 +26,7 @@ Bordfeed serves public job listings from employers' careers pages and applicant 
 | --- | --- | --- |
 | `search_jobs` | Search active jobs by keywords, company, location, workplace type, country, role family, remote region, salary and date added | Free |
 | `get_jobs` | One full job with description and apply link, or up to 25 in one call, opened while your balance lasts | Billed |
-| `list_feeds` | Your saved feeds | Free |
+| `list_feeds` | Your saved feeds, 100 per page, with a cursor for more | Free |
 | `poll_feed` | A saved feed's jobs, newest first; with the cursor from your last poll, only the jobs added since | Billed |
 | `export_jobs` | A snapshot of the newest jobs from a saved feed, with apply links | Billed |
 | `get_feed` | One saved feed's name, filters, enabled state, delivery mode and template | Free |
