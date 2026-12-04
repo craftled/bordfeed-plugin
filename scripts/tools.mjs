@@ -28,11 +28,3 @@ export const CHATGPT_TOOLS = [
 	"search",
 	"fetch",
 ];
-
-// Before 0.2.0, the standard endpoint also served search and fetch.
-// The legacy branch is for the rollout window only: delete it once production reports 0.2.0.
-export const LEGACY_STANDARD_TOOLS = [...STANDARD_TOOLS, "search", "fetch"];
-
-export function expectedStandardTools(serverVersion) {
-	return String(serverVersion ?? "").startsWith("0.1.") ? LEGACY_STANDARD_TOOLS : STANDARD_TOOLS;
-}
