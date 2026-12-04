@@ -44,6 +44,12 @@ await checkSchema(ajv2020, "mcp.json", "https://agent-plugins.org/schemas/1.0.0/
 await checkSchema(ajv07, ".claude-plugin/plugin.json", "https://www.schemastore.org/claude-code-plugin-manifest.json");
 await checkSchema(ajv07, ".claude-plugin/marketplace.json", "https://www.schemastore.org/claude-code-marketplace.json");
 
+// The directory listing fields must point at real things: the icon is relative to the plugin root.
+const claudeManifest = readJson(".claude-plugin/plugin.json");
+if (typeof claudeManifest.icon === "string" && !existsSync(claudeManifest.icon)) {
+	fail(".claude-plugin/plugin.json", `icon file ${claudeManifest.icon} does not exist`);
+}
+
 // 2. Cross-manifest consistency: one name, one version, one MCP URL, no credentials.
 const manifests = {
 	"plugin.json": readJson("plugin.json"),

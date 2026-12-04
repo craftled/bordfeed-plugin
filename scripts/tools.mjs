@@ -22,6 +22,7 @@ export const STANDARD_TOOLS = [
 // (for ChatGPT deep research) and leaves out the two pricing and top-up tools.
 const CHATGPT_EXCLUDED_TOOLS = ["get_pricing", "create_topup_link"];
 
+// Reference list only: the ChatGPT endpoint takes OAuth only, so the API key smoke test cannot call it.
 export const CHATGPT_TOOLS = [
 	...STANDARD_TOOLS.filter((tool) => !CHATGPT_EXCLUDED_TOOLS.includes(tool)),
 	"search",
