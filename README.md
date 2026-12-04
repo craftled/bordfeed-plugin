@@ -25,8 +25,7 @@ Bordfeed serves public job listings from employers' careers pages and applicant 
 | Tool | What it does | Cost |
 | --- | --- | --- |
 | `search_jobs` | Search active jobs by keywords, company, location, workplace type, country, role family, remote region, salary and date added | Free |
-| `search` | Keyword search that returns ids, titles and companies | Free |
-| `get_job`, `fetch` | One full job with description and apply link | Billed |
+| `get_job` | One full job with description and apply link | Billed |
 | `get_jobs` | Up to 25 full jobs in one call, opened while your balance lasts | Billed |
 | `list_feeds` | Your saved feeds | Free |
 | `poll_feed` | A saved feed's jobs, newest first; with the cursor from your last poll, only the jobs added since | Billed |
@@ -37,6 +36,8 @@ Bordfeed serves public job listings from employers' careers pages and applicant 
 | `update_feed` | Rename, enable or disable a feed, or replace its filters (new filters overwrite the old ones) | Free |
 | `delete_feed` | Permanently delete a feed (confirm first) | Free |
 | `get_balance`, `get_pricing`, `create_topup_link` | Credits, prices and a top-up link | Free |
+
+The ChatGPT endpoint https://bordfeed.com/api/mcp/chatgpt also serves `search` and `fetch` for ChatGPT deep research, and leaves out `get_pricing` and `create_topup_link`. This plugin connects to https://bordfeed.com/api/mcp, so it does not offer `search` or `fetch`.
 
 Saved feeds are named sets of filters (for example "remote marketing jobs in the US"). The agent can read, create, update and delete them. Webhook delivery is set up in the Bordfeed dashboard or the REST API.
 

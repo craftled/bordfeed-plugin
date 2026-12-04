@@ -44,6 +44,12 @@ await checkSchema(ajv2020, "mcp.json", "https://agent-plugins.org/schemas/1.0.0/
 await checkSchema(ajv07, ".claude-plugin/plugin.json", "https://www.schemastore.org/claude-code-plugin-manifest.json");
 await checkSchema(ajv07, ".claude-plugin/marketplace.json", "https://www.schemastore.org/claude-code-marketplace.json");
 
+// The directory listing fields must point at real things: the icon is relative to the plugin root.
+const claudeManifest = readJson(".claude-plugin/plugin.json");
+if (typeof claudeManifest.icon === "string" && !existsSync(claudeManifest.icon)) {
+	fail(".claude-plugin/plugin.json", `icon file ${claudeManifest.icon} does not exist`);
+}
+
 // 2. Cross-manifest consistency: one name, one version, one MCP URL, no credentials.
 const manifests = {
 	"plugin.json": readJson("plugin.json"),
@@ -163,6 +169,10 @@ const proseWords = readme.replace(/^```[\s\S]*?^```$/gm, "").split(/\s+/).filter
 if (proseWords < 40) fail("README.md", `has ${proseWords} words outside code blocks; directories need at least 40`);
 for (const needle of ["https://bordfeed.com/privacy", "https://bordfeed.com/terms", "support@bordfeed.com"]) {
 	if (!readme.includes(needle)) fail("README.md", `must show ${needle}`);
+}
+// search and fetch exist only on the ChatGPT endpoint, so both docs must say so.
+for (const [file, text] of [["README.md", readme], ["skills/bordfeed/SKILL.md", skill]]) {
+	if (!text.includes("/api/mcp/chatgpt")) fail(file, "must name the ChatGPT endpoint /api/mcp/chatgpt for search and fetch");
 }
 if (!existsSync("LICENSE")) fail("LICENSE", "missing");
 

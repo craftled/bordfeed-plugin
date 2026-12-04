@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs network access to https://bordfeed.com and a Bordfeed account (OAuth sign-in or a bf_live_ API key).
 metadata:
   author: bordfeed
-  version: "0.5.1"
+  version: "0.6.0"
   homepage: https://bordfeed.com/docs
   source: https://github.com/craftled/bordfeed-plugin
 ---
@@ -27,6 +27,7 @@ Bordfeed does not submit applications or hold candidate data. It serves public j
 ## Connect
 
 - MCP server: `https://bordfeed.com/api/mcp` (Streamable HTTP).
+- `search` and `fetch` exist only on the ChatGPT endpoint (https://bordfeed.com/api/mcp/chatgpt), not on the server this plugin connects to.
 - REST base: `https://bordfeed.com/api/v1`. OpenAPI spec: `https://bordfeed.com/api/openapi.json`.
 - Auth, either:
   - OAuth (the default for this plugin in Claude Code, Cursor and other Agent Plugins clients): the user signs in to Bordfeed in the browser and picks the organization the agent works for. Billed tools charge that organization. In Claude Code, `/mcp` starts or repeats the sign-in.
@@ -39,10 +40,8 @@ Bordfeed does not submit applications or hold candidate data. It serves public j
 | Tool | Arguments | Cost |
 | --- | --- | --- |
 | `search_jobs` | `query`, `company`, `location` (city or region text), `workplace_type` (e.g. `["remote"]`), `country_code` (ISO alpha-2, e.g. `["US","DE"]`), `role_family` (list), `remote_region` (excludes remote jobs with no stated region), `salary_currency`, `salary_unit`, `min_salary_usd` (yearly USD, at most 2,000,000; only yearly-posted pay in a currency with a USD rate matches), `added_since` (ISO datetime with offset; when Bordfeed added the job, not the employer's posted date), `has_salary`, `limit` (1 to 25, default 10), `cursor` | Free |
-| `search` | `query` | Free. Returns up to 10 `{id, title, company}` |
 | `get_job` | `id` (job id or slug) | Billed (see Billing) |
 | `get_jobs` | `ids` (1 to 25 job ids or slugs), `max_jobs` (1 to 25; caps newly charged jobs, already-opened jobs are still returned), `idempotency_key` | Billed per newly opened job, at the `get_job` price (see Billing) |
-| `fetch` | `id` | Billed (see Billing). Returns `{id, title, text, url, metadata}` |
 | `list_feeds` | none | Free |
 | `poll_feed` | `feed_id`, `limit` (1 to 50, default 10), `cursor` (the `next_cursor` from an earlier poll), `max_jobs`, `idempotency_key` | Billed (see Billing). Moves the feed's last-poll time (see Workflow) |
 | `export_jobs` | `feed_id`, `format` (`json` or `csv`, default `json`), `include_description`, `max_jobs` (1 to 100, default 50), `idempotency_key` | Billed (see Billing) |
@@ -57,7 +56,7 @@ Bordfeed does not submit applications or hold candidate data. It serves public j
 
 Workflow:
 
-1. Search with `search_jobs` (filters) or `search` (keywords only). Rows are compact: a summary capped at 280 characters, structured salary fields and no apply link. `salary_min_usd` and `salary_max_usd` are yearly USD and are set only for yearly pay in a currency with a USD rate, so a null there does not mean the job has no salary.
+1. Search with `search_jobs`. Rows are compact: a summary capped at 280 characters, structured salary fields and no apply link. `salary_min_usd` and `salary_max_usd` are yearly USD and are set only for yearly pay in a currency with a USD rate, so a null there does not mean the job has no salary.
 2. Open only the jobs the user needs. For several jobs, use one `get_jobs` call (up to 25 ids) instead of one `get_job` per job. It returns the jobs in request order. Jobs your organization already opened are free, and new ones are opened while the balance lasts. The rest come back in `unopened` with a reason (`insufficient_credits`, `max_jobs`, `idempotent_replay` or `meter_unavailable`), and unknown ids in `not_found`. That is where the description (capped at 6,000 characters, with `description_truncated` and `description_length`) and apply link come from.
 3. For a saved feed, call `list_feeds`, then `poll_feed` or `export_jobs`. `poll_feed` returns the feed's jobs newest first, as compact rows with apply links and no description. Store `next_cursor` and pass it on the next poll to get only the jobs added since; a full page means call again right away, and `invalid_cursor` means start over without a cursor. `export_jobs` is one snapshot of the newest jobs (compact rows with apply links, as JSON or CSV; descriptions only with `include_description`). Set `max_jobs` to cap spend. For a job's full text, open it with `get_jobs`, which is free for jobs the feed already charged. Each `poll_feed` call moves the feed's last-poll time, which the REST API's `since=last_poll` reads: if the user's job board or script polls that feed over REST with `since=last_poll`, do not `poll_feed` it, because the next REST poll would skip those jobs. Use `export_jobs`, which leaves that time alone, or ask first. Use `get_feed` to read a feed's filters. If the user has no feed, offer to create one with `create_feed` (from their description, explicit filters or a template from `list_templates`) and show the resulting filters. Feed `filters` use the REST names, which differ from `search_jobs` in two places: `search` (not `query`) and `published_since` (not `added_since`; both mean when Bordfeed added the job). Before `update_feed` changes filters, read them with `get_feed` and show what will be replaced. Confirm before any `delete_feed`. Webhook delivery is still set up in the dashboard or REST API. `search_jobs` also works without a feed. `search_jobs` rows have no apply link, so a list with links then needs a billed `get_jobs` call; say so before making it.
 4. Before a large pull, call `get_balance`.
@@ -88,7 +87,7 @@ Free endpoints include `GET /feeds`, `GET /companies`, `GET /companies/{id}/jobs
 
 ## Billing
 
-- Billed calls (`get_job`, `get_jobs`, `fetch`, `poll_feed`, `export_jobs`, and the REST endpoints above) cost 1 credit for each returned job your organization has never been charged for, on every plan. A job it was already charged for is free every time after, even after the job changes or closes. So 500 returned jobs cost at most 500 credits ($5 on pay as you go), and less when some were received before.
+- Billed calls (`get_job`, `get_jobs`, `poll_feed`, `export_jobs`, and the REST endpoints above) cost 1 credit for each returned job your organization has never been charged for, on every plan. A job it was already charged for is free every time after, even after the job changes or closes. So 500 returned jobs cost at most 500 credits ($5 on pay as you go), and less when some were received before.
 - Lists, search and empty pages are free. A retry that returns jobs already charged costs nothing, and a retry with the same idempotency key, for the same feed and the same jobs, on the same UTC day records no new charge.
 - Pay as you go: 1 credit is $0.01, with a one-time $20 credit to start (for a verified, non-disposable email) and no card needed.
 - For plans, top-ups and current prices, call `get_pricing` or see https://bordfeed.com/pricing. Do not quote prices from memory.
