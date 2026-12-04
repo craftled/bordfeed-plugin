@@ -2,7 +2,7 @@
 // Always: no key and a bad key must get HTTP 401 on initialize.
 // With BORDFEED_TEST_API_KEY set: initialize (Bearer and x-api-key) and tools/list
 // must succeed and list exactly the expected tools. Neither calls a tool, so no credits are used.
-import { STANDARD_TOOLS } from "./tools.mjs";
+import { expectedStandardTools } from "./tools.mjs";
 
 const ENDPOINT = process.env.BORDFEED_MCP_URL || "https://bordfeed.com/api/mcp";
 const TIMEOUT_MS = 20_000;
@@ -27,7 +27,7 @@ const initialize = rpc(
 	{
 		protocolVersion: "2025-06-18",
 		capabilities: {},
-		clientInfo: { name: "bordfeed-plugin-smoke", version: "0.4.0" },
+		clientInfo: { name: "bordfeed-plugin-smoke", version: "0.6.0" },
 	},
 	1,
 );
@@ -140,14 +140,16 @@ async function main() {
 	if (initialized.status >= 400) {
 		fail(`notifications/initialized: got ${initialized.status}`);
 	}
+	const expected = expectedStandardTools(init.message.result.serverInfo.version);
+	console.log(`using the ${expected.length}-tool list for server version ${init.message.result.serverInfo.version}`);
 	const list = await post(rpc("tools/list", undefined, 2), listHeaders);
 	const names = list.message?.result?.tools?.map((t) => t.name) ?? [];
-	const missing = STANDARD_TOOLS.filter((t) => !names.includes(t));
-	const unexpected = names.filter((t) => !STANDARD_TOOLS.includes(t));
+	const missing = expected.filter((t) => !names.includes(t));
+	const unexpected = names.filter((t) => !expected.includes(t));
 	if (list.status !== 200 || missing.length > 0 || unexpected.length > 0) {
 		fail(`tools/list: status ${list.status}, missing ${missing.join(", ") || "none"}, unexpected ${unexpected.join(", ") || "none"}`);
 	} else {
-		pass(`tools/list: exactly the ${STANDARD_TOOLS.length} expected tools`);
+		pass(`tools/list: exactly the ${expected.length} expected tools`);
 	}
 }
 

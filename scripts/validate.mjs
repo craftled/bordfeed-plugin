@@ -164,6 +164,10 @@ if (proseWords < 40) fail("README.md", `has ${proseWords} words outside code blo
 for (const needle of ["https://bordfeed.com/privacy", "https://bordfeed.com/terms", "support@bordfeed.com"]) {
 	if (!readme.includes(needle)) fail("README.md", `must show ${needle}`);
 }
+// search and fetch exist only on the ChatGPT endpoint, so both docs must say so.
+for (const [file, text] of [["README.md", readme], ["skills/bordfeed/SKILL.md", skill]]) {
+	if (!text.includes("/api/mcp/chatgpt")) fail(file, "must name the ChatGPT endpoint /api/mcp/chatgpt for search and fetch");
+}
 if (!existsSync("LICENSE")) fail("LICENSE", "missing");
 
 // 7. Repo-wide text rules: no em dashes, no committed API keys.
