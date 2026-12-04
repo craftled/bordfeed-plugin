@@ -1,9 +1,8 @@
 // Tool names served by the hosted MCP endpoints. lib/mcp/tools in the app is the source of truth.
 
-// The standard endpoint, https://bordfeed.com/api/mcp, serves these 14 tools.
+// The standard endpoint, https://bordfeed.com/api/mcp, serves these 13 tools.
 export const STANDARD_TOOLS = [
 	"search_jobs",
-	"get_job",
 	"get_jobs",
 	"list_feeds",
 	"poll_feed",

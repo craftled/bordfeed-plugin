@@ -1,7 +1,7 @@
 {
   "name": "bordfeed",
   "displayName": "Bordfeed",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Job data API for agents and builders: search active jobs and pull your saved Bordfeed feeds with apply links through the hosted Bordfeed MCP server. Sign in with OAuth.",
   "author": {
     "name": "Bordfeed",
